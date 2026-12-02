@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interativo | The Vampire Diaries</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Estilos exclusivos para garantir o funcionamento da Revoada de Morcegos */
+        #ceu-morcegos {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            pointer-events: none !important;
+            overflow: hidden !important;
+            z-index: 99999 !important;
+        }
+
+        .morcego-voando {
+            position: absolute;
+            left: -80px;
+            user-select: none;
+            pointer-events: none;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.8));
+            will-change: transform, opacity;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Efeito de Sangue Realista Escorrendo no Topo (SVG) -->
+    <div class="sangue-container" aria-hidden="true">
+        <svg viewBox="0 0 1440 160" preserveAspectRatio="none" class="svg-sangue">
+            <defs>
+                <linearGradient id="gradSangue" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#3b0000" />
+                    <stop offset="60%" stop-color="#8a0303" />
+                    <stop offset="100%" stop-color="#cc0000" />
+                </linearGradient>
+            </defs>
+            <path fill="url(#gradSangue)" d="M0,0 L1440,0 L1440,35 C1410,35 1405,95 1395,95 C1385,95 1380,40 1350,40 C1310,40 1300,130 1288,130 C1276,130 1270,35 1220,35 C1170,35 1165,80 1155,80 C1145,80 1140,30 1080,30 C1020,30 1010,145 996,145 C982,145 975,35 910,35 C850,35 845,75 835,75 C825,75 820,25 750,25 C690,25 680,120 668,120 C656,120 650,35 580,35 C520,35 515,90 505,90 C495,90 490,30 420,30 C360,30 350,140 336,140 C322,140 315,35 250,35 C190,35 185,85 175,85 C165,85 160,28 95,28 C55,28 48,110 36,110 C24,110 18,30 0,30 Z"></path>
+        </svg>
+        <div class="gota g1"></div>
+        <div class="gota g2"></div>
+        <div class="gota g3"></div>
+        <div class="gota g4"></div>
+    </div>
+
+    <!-- Céu onde os morcegos aparecem -->
+    <div id="ceu-morcegos" aria-hidden="true"></div>
+
+    <!-- Barra Superior de Ações Rápidas e Acessibilidade -->
+    <nav class="barra-topo">
+        <button type="button" id="btnInvocarMorcegos" class="btn-acao" onclick="invocarRevoada()">Revoada de Morcegos 🦇</button>
+        <button id="btnAbrirTrailer" class="btn-destaque">🎬 Assistir Trailer</button>
+        <button id="btnAbrirMusicas" class="btn-destaque">🎵 Músicas da Série</button>
+        <button id="btnModoEscuro" class="btn-acao">Alto Contraste ⚰️</button>
+        <button id="btnLeituraVoz" class="btn-acao">Ouvir Texto 🔊</button>
+    </nav>
+
+    <div class="container">
+        <!-- Cabeçalho Principal -->
+        <header class="cabecalho">
+            <span class="sub-topo">MYSTIC FALLS • TESTE SEUS CONHECIMENTOS</span>
+            <h1>THE VAMPIRE DIARIES</h1>
+            <p class="frase-efeito">“Você conhece os segredos de Mystic Falls ou seria facilmente hipnotizado?”</p>
+
+            <!-- Menu de Navegação entre Páginas e Categorias do Quiz -->
+            <div class="menu-abas">
+                <!-- Botão de retorno ajustado para adryan.html -->
+                <a href="adryan.html" class="aba-btn" style="text-decoration: none;">⬅ Voltar ao Início</a>
+                <button class="aba-btn ativa" onclick="iniciarCategoriaQuiz('geral', this)">🩸 Desafio Geral</button>
+                <button class="aba-btn" onclick="iniciarCategoriaQuiz('personalidade', this)">🧛 Quem é Você?</button>
+                <button class="aba-btn" onclick="iniciarCategoriaQuiz('originais', this)">👑 Os Originais &amp; Mitologia</button>
+            </div>
+        </header>
+
+        <main id="area-leitura">
+            <!-- ÁREA PRINCIPAL DO QUIZ -->
+            <section class="conteudo-aba ativa">
+                <div class="caixa-vidro quiz-box">
+                    <div class="quiz-cabecalho-info" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+                        <h2 id="quiz-titulo-categoria" style="margin: 0;">Desafio Geral de Mystic Falls</h2>
+                        <span id="quiz-placar" class="tag-sangue">Pontuação: 0</span>
+                    </div>
+
+                    <p id="quiz-descricao-categoria" class="sub-quiz">Prove que você lembra dos detalhes das 8 temporadas, feitiços, duplicatas e reviravoltas da série.</p>
+
+                    <!-- Tela de Perguntas -->
+                    <div id="quiz-tela">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+                            <span id="quiz-progresso" class="tag-sangue">Pergunta 1 de 6</span>
+                            <span id="quiz-dificuldade" style="font-size: 0.85rem; color: #ccc;">Nível: Vampiro Recém-Transformado</span>
+                        </div>
+
+                        <h3 id="quiz-pergunta" style="margin-top: 18px; margin-bottom: 18px;">Carregando pergunta...</h3>
+                        
+                        <div id="quiz-opcoes" class="quiz-opcoes"></div>
+                        
+                        <p id="quiz-feedback" class="feedback" style="margin-top: 15px; font-weight: bold;"></p>
+                        
+                        <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button id="btn-proxima" class="btn-sangue" style="display:none;" onclick="proximaPergunta()">Próxima Pergunta ➔</button>
+                            <button id="btn-reiniciar-topo" class="btn-acao" onclick="reiniciarQuiz()">↻ Reiniciar Quiz</button>
+                        </div>
+                    </div>
+
+                    <!-- Tela de Resultado Final (Oculta até terminar o quiz) -->
+                    <div id="quiz-resultado" style="display: none; text-align: center; padding: 20px 10px;">
+                        <span class="tag-sangue">RESULTADO FINAL</span>
+                        <h3 id="resultado-titulo" style="font-size: 1.8rem; margin: 15px 0 10px;">Vampiro Original!</h3>
+                        <p id="resultado-pontuacao" style="font-size: 1.1rem; margin-bottom: 15px;"></p>
+                        <blockquote id="resultado-mensagem" style="margin: 20px auto; max-width: 600px;"></blockquote>
+                        
+                        <div style="margin-top: 25px; display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+                            <button class="btn-sangue" onclick="reiniciarQuiz()">Jogar Novamente 🔄</button>
+                            <!-- Botão de retorno na tela de resultado também ajustado para adryan.html -->
+                            <a href="adryan.html" class="btn-acao" style="text-decoration: none; display: inline-flex; align-items: center;">Explorar Personagens 🧛</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="rodape">
+            <p>&copy; 2026 Universo The Vampire Diaries • Mystic Falls</p>
+        </footer>
+    </div>
+
+    <!-- JANELA MODAL 1: TRAILER DA SÉRIE -->
+    <div id="modalTrailer" class="modal">
+        <div class="modal-conteudo caixa-vidro">
+            <span class="fechar-modal" onclick="fecharModal('modalTrailer')">&times;</span>
+            <h2>🎬 Trailer Oficial — The Vampire Diaries</h2>
+            <p style="margin-bottom: 15px; font-size: 0.9rem;">Reviva o início da história em Mystic Falls:</p>
+            <div class="video-responsivo">
+                <iframe id="iframeTrailer" width="100%" height="315" src="" title="Trailer The Vampire Diaries" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <p style="margin-top: 12px; font-size: 0.85rem; color: #bbb;">
+                Caso o vídeo não carregue localmente, <a href="https://www.youtube.com/watch?v=BmVmhjjkN4E" target="_blank" style="color: #ff4d4d;">clique aqui para assistir diretamente no YouTube</a>.
+            </p>
+        </div>
+    </div>
+
+    <!-- JANELA MODAL 2: TRILHA SONORA (MÚSICAS DA SÉRIE) -->
+    <div id="modalMusicas" class="modal">
+        <div class="modal-conteudo caixa-vidro">
+            <span class="fechar-modal" onclick="fecharModal('modalMusicas')">&times;</span>
+            <h2>🎵 Trilha Sonora Marcante da Série</h2>
+            <p style="margin-bottom: 15px; font-size: 0.9rem;">As músicas que marcaram as cenas mais inesquecíveis de Elena, Stefan e Damon:</p>
+            <ul class="lista-musicas">
+                <li>
+                    <div>
+                        <strong>"Never Let Me Go" — Florence + The Machine</strong>
+                        <span>Cena: O primeiro beijo apaixonado de Damon e Elena (3ª Temporada)</span>
+                    </div>
+                    <a href="https://www.youtube.com/results?search_query=Florence+The+Machine+Never+Let+Me+Go+The+Vampire+Diaries" target="_blank" class="btn-ouvir">Ouvir ▶</a>
+                </li>
+                <li>
+                    <div>
+                        <strong>"A Drop in the Ocean" — Ron Pope</strong>
+                        <span>Cena: Stefan liga para Elena em silêncio no aniversário dela (3ª Temporada)</span>
+                    </div>
+                    <a href="https://www.youtube.com/results?search_query=Ron+Pope+A+Drop+in+the+Ocean+The+Vampire+Diaries" target="_blank" class="btn-ouvir">Ouvir ▶</a>
+                </li>
+                <li>
+                    <div>
+                        <strong>"Hold On" — Chord Overstreet</strong>
+                        <span>Cena: Despedida emocionante no final da série (8ª Temporada)</span>
+                    </div>
+                    <a href="https://www.youtube.com/results?search_query=Chord+Overstreet+Hold+On+The+Vampire+Diaries" target="_blank" class="btn-ouvir">Ouvir ▶</a>
+                </li>
+                <li>
+                    <div>
+                        <strong>"Skinny Love" — Birdy</strong>
+                        <span>Cena: O funeral de Jenna e John Gilbert (2ª Temporada)</span>
+                    </div>
+                    <a href="https://www.youtube.com/results?search_query=Birdy+Skinny+Love+The+Vampire+Diaries" target="_blank" class="btn-ouvir">Ouvir ▶</a>
+                </li>
+                <li>
+                    <div>
+                        <strong>"Running Up That Hill" — Placebo</strong>
+                        <span>Cena: Abertura sombria da 1ª Temporada em Mystic Falls</span>
+                    </div>
+                    <a href="https://www.youtube.com/results?search_query=Placebo+Running+Up+That+Hill+The+Vampire+Diaries" target="_blank" class="btn-ouvir">Ouvir ▶</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function invocarRevoada() {
+            const ceu = document.getElementById('ceu-morcegos');
+            if (!ceu) return;
+            const totalMorcegos = 22;
+
+            for (let i = 0; i < totalMorcegos; i++) {
+                setTimeout(() => {
+                    const morcego = document.createElement('span');
+                    morcego.className = 'morcego-voando';
+                    morcego.textContent = '🦇';
+
+                    const alturaInicial = Math.random() * 85 + 5;
+                    const variacaoVoo = (Math.random() - 0.5) * 140;
+                    const tamanho = (Math.random() * 1.4 + 1.4).toFixed(2);
+                    const duracao = Math.random() * 1800 + 2400;
+
+                    morcego.style.top = alturaInicial + 'vh';
+                    morcego.style.fontSize = tamanho + 'rem';
+
+                    ceu.appendChild(morcego);
+
+                    const animacao = morcego.animate([
+                        { transform: 'translate(0px, 0px) rotate(-12deg) scale(0.8)', opacity: 0 },
+                        { transform: `translate(25vw, ${variacaoVoo * 0.4}px) rotate(10deg) scale(1.1)`, opacity: 1, offset: 0.2 },
+                        { transform: `translate(65vw, ${-variacaoVoo * 0.5}px) rotate(-10deg) scale(1.15)`, opacity: 1, offset: 0.65 },
+                        { transform: `translate(calc(100vw + 160px), ${variacaoVoo}px) rotate(8deg) scale(0.9)`, opacity: 0 }
+                    ], {
+                        duration: duracao,
+                        easing: 'ease-in-out',
+                        fill: 'forwards'
+                    });
+
+                    animacao.onfinish = () => morcego.remove();
+                }, i * 90);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trilha Sonora | The Vampire Diaries</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Estilos específicos para o catálogo de músicas e animação dos morcegos */
+        .btn-voltar {
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .musica-card {
+            border-left: 4px solid #8a0303;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .musica-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(138, 3, 3, 0.45);
+        }
+
+        .musica-info {
+            flex: 1;
+            min-width: 260px;
+        }
+
+        .musica-info h3 {
+            color: #ffffff;
+            font-family: Georgia, serif;
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+        }
+
+        .musica-info h3 span {
+            color: #ff4d4d;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.95rem;
+            font-weight: normal;
+        }
+
+        .musica-info p {
+            color: #d8d5d0;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .btn-spotify {
+            background: linear-gradient(135deg, #1db954, #15883e);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            transition: transform 0.2s ease, filter 0.2s ease;
+            box-shadow: 0 4px 12px rgba(29, 185, 84, 0.35);
+        }
+
+        .btn-spotify:hover {
+            filter: brightness(1.1);
+            transform: scale(1.04);
+        }
+
+        /* Garantia de funcionamento da Revoada de Morcegos */
+        #ceu-morcegos {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 9999;
+        }
+
+        .morcego {
+            position: fixed;
+            font-size: 2rem;
+            user-select: none;
+            animation: voarMorcego linear forwards;
+        }
+
+        @keyframes voarMorcego {
+            0% {
+                transform: translateX(-60px) translateY(0) rotate(-10deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 1;
+            }
+            50% {
+                transform: translateX(50vw) translateY(-35px) rotate(12deg) scale(1.15);
+            }
+            85% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(110vw) translateY(20px) rotate(-8deg) scale(0.9);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Efeito de Sangue Realista Escorrendo no Topo (SVG) -->
+    <div class="sangue-container" aria-hidden="true">
+        <svg viewBox="0 0 1440 160" preserveAspectRatio="none" class="svg-sangue">
+            <defs>
+                <linearGradient id="gradSangue" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#3b0000" />
+                    <stop offset="60%" stop-color="#8a0303" />
+                    <stop offset="100%" stop-color="#cc0000" />
+                </linearGradient>
+            </defs>
+            <path fill="url(#gradSangue)" d="M0,0 L1440,0 L1440,35 C1410,35 1405,95 1395,95 C1385,95 1380,40 1350,40 C1310,40 1300,130 1288,130 C1276,130 1270,35 1220,35 C1170,35 1165,80 1155,80 C1145,80 1140,30 1080,30 C1020,30 1010,145 996,145 C982,145 975,35 910,35 C850,35 845,75 835,75 C825,75 820,25 750,25 C690,25 680,120 668,120 C656,120 650,35 580,35 C520,35 515,90 505,90 C495,90 490,30 420,30 C360,30 350,140 336,140 C322,140 315,35 250,35 C190,35 185,85 175,85 C165,85 160,28 95,28 C55,28 48,110 36,110 C24,110 18,30 0,30 Z"></path>
+        </svg>
+        <div class="gota g1"></div>
+        <div class="gota g2"></div>
+        <div class="gota g3"></div>
+        <div class="gota g4"></div>
+    </div>
+
+    <!-- Céu onde os morcegos aparecem -->
+    <div id="ceu-morcegos" aria-hidden="true"></div>
+
+    <!-- Barra Superior de Ações Rápidas e Acessibilidade -->
+    <nav class="barra-topo">
+        <a href="adryan.html" class="btn-destaque btn-voltar">⬅ Voltar ao Universo Principal</a>
+        <button type="button" id="btnInvocarMorcegos" class="btn-acao">Revoada de Morcegos 🦇</button>
+        <a href="https://open.spotify.com/search/The%20Vampire%20Diaries%20Soundtrack" target="_blank" rel="noopener noreferrer" class="btn-destaque btn-voltar">🎧 Playlist Completa no Spotify</a>
+        <button type="button" id="btnModoEscuro" class="btn-acao">Alto Contraste ⚰️</button>
+        <button type="button" id="btnLeituraVoz" class="btn-acao">Ouvir Texto 🔊</button>
+    </nav>
+
+    <div class="container">
+        <!-- Cabeçalho Principal -->
+        <header class="cabecalho">
+            <span class="sub-topo">MYSTIC FALLS • TRILHA SONORA OFICIAL &amp; CENAS INESQUECÍVEIS</span>
+            <h1>MÚSICAS DE THE VAMPIRE DIARIES</h1>
+            <p class="frase-efeito">As 15 canções que eternizaram os romances, bailes e despedidas de Mystic Falls.</p>
+
+            <!-- Menu de Navegação Interativa por Clima/Categoria -->
+            <div class="menu-abas">
+                <button type="button" class="aba-btn ativa" onclick="filtrarMusicas('todas', this)">🎵 Todas as 15 Músicas</button>
+                <button type="button" class="aba-btn" onclick="filtrarMusicas('romance', this)">❤️ Romance &amp; Bailes</button>
+                <button type="button" class="aba-btn" onclick="filtrarMusicas('emocao', this)">🩸 Despedidas &amp; Drama</button>
+                <button type="button" class="aba-btn" onclick="filtrarMusicas('energia', this)">⚡ Festa &amp; Tensão</button>
+            </div>
+        </header>
+
+        <main id="area-leitura" class="conteudo-aba ativa">
+
+            <!-- 1 -->
+            <article class="caixa-vidro musica-card" data-categoria="romance">
+                <div class="musica-info">
+                    <h3>1. "Never Say Never" <span>— The Fray</span></h3>
+                    <p>Toca no episódio piloto com Stefan e Elena no cemitério e retorna em cenas decisivas do casal.</p>
+                </div>
+                <a href="https://open.spotify.com/search/Never%20Say%20Never%20The%20Fray" target="_blank" rel="noopener noreferrer" class="btn-spotify">Ouvir no Spotify 🎧</a>
+            </article>
+
+            <!-- 2 -->
+            <article class="caixa-vidro musica-card" data-categoria="emocao">
+                <div class="musica-info">
+                    <h3>2. "A Drop in the Ocean" <span>— Ron Pope</span></h3>
+                    <p>Marca o telefonema silencioso de Stefan para Elena no aniversário dela na 3ª temporada.</p>
+                </div>
+                <a href="https://open.spotify.com/search/A%20Drop%20in%20the%20Ocean%20Ron%20Pope" target="_blank" rel="noopener noreferrer" class="btn-spotify">Ouvir no Spotify 🎧</a>
+            </article>
+
+            <!-- 3 -->
+            <article class="caixa-vidro musica-card" data-categoria="romance">
+                <div class="musica-info">
+                    <h3>3. "Never Let Me Go" <span>— Florence + The Machine</span></h3>
+                    <p>Embala o primeiro beijo intenso entre Damon e Elena no motel na 3ª temporada.</p>
+                </div>
+                <a href="https://open.spotify.com/search/Never%20Let%20Me%20Go%20Florence%20The%20Machine" target="_blank" rel="noopener noreferrer" class="btn-spotify">Ouvir no Spotify 🎧</a>
+            </article>
+
+            <!-- 4 -->
+            <article class="caixa-vidro musica-card" data-categoria="emocao">
+                <div class="musica-info">
+                    <h3>4. "Skinny Love" <span>— Birdy</span></h3>
+                    <p>Toca durante o funeral de Jenna e John Gilbert no final da 2ª temporada.</p>
+                </div>
+                <a href="https://open.spotify.com/search/Skinny%20Love%20Birdy" target="_blank" rel="noopener noreferrer" class="btn-spotify">Ouvir no Spotify 🎧</a>
+            </article>
+
+            <!-- 5 -->
+            <article class="caixa-vidro musica-card" data-categoria="romance">
+                <div class="musica-info">
+                    <h3>5. "Hunger" <span>— Ross Copperman</span></h3>
+                    <p>Acompanha a última dança de Damon e Elena antes do feitiço do sono na 6ª temporada.</p>
+                </div>
+                <a href="https://open.spotify.com/search/Hunger%20Ross%20Copperman" target="_blank" rel="noopener noreferrer" class="btn-spotify">Ouvir no Spotify 🎧</a>
+            </article>
+
+            <!-- 6 -->
+            <article class="caixa-vidro musica-card" data-categoria="romance">
+                <div class="musica-info">
+                    <h3>6. "Give Me Love" <span>— Ed Sheeran</span></h3>
+                    <p>Trilha da dança entre Klaus e Caroline no baile dos Originais na 3ª temporada.</p>
+                </div>
+                <a href="https://open.spotify.com/search/Give%20Me%20Love%20Ed%20Sheeran" target="_blank" rel="noopener noreferrer" class="btn-spotify">Ouvir no Spotify 🎧</a>
+            </article>
+
+            <!-- 7 -->
+            <article class="caixa-vidro musica-card" data-categoria="romance">
+                <div class="musica-info">
+                    <h3>7. "All I Need" <span>— Within Temptation</span></h3>
+                    <p>Marca a dança de Damon e Elena no concurso Miss Mystic Falls na 1ª temporada.</p>
+                </div>
+                <a href="https://open.spotify.com/search/All%20I%20Need%20Within%20Temptation" target="_blank" rel="noopener noreferrer" class="btn-spotify">Ouvir no Spotify 🎧</a>
+            </article>
+
+            <!-- 8 -->
+            <article class="caixa-vidro musica-card" data-categoria="romance">
+                <div class="musica-info">
+                    <h3>8. "Gravity" <span>— Sara Bareilles</span></h3>
+                    <p>Embala o primeiro beijo de Stefan e Elena na 1ª temporada.</p>
+                </div>
+                <a href="https://open.spotify.com/search/Gravity%20Sara%20Bareilles" target="_blank" rel="noopener noreferrer" class="btn-spotify">Ouvir no Spotify 🎧</a>
+            </article>
+
+            <!-- 9 -->
+            <article class="caixa-vidro musica-card" data-categoria="romance">
+                <div class="musica-info">
+                    <h3>9. "Another Love" <span>— Tom Odell</span></h3>
+                    <p>Toca no reencontro de Damon e Elena na chuva na 6ª temporada.</p>
+                </div>
+                <a href="https://open.spotify.com/search/Another%20Love%20Tom%20Odell" target="_blank" rel="noopener noreferrer" class="btn-spotify">Ouvir no Spotify 🎧</a>
+            </article>
+
+            <!-- 10 -->
+            <article class="caixa-vidro musica-card" data-categoria="emocao">
+                <div class="musica-info">
+                    <h3>10. "Hold On" <span>— Chord Overstreet</span></h3>
+                    <p>Acompanha a reunião final dos personagens no último episódio da série.</p>
+                </div>
+                <a href="https://open.spotify.com/search/Hold%20On%20Chord%20Overstreet" target="_blank" rel="noopener noreferrer" class="btn-spotify">Ouvir no Spotify 🎧</a>
+            </article>
+
+            <!-- 11 -->
+            <article class="caixa-vidro musica-card" data-categoria="emocao">
+                <div class="musica-info">
+                    <h3>11. "Take On the World" <span>— You Me at Six</span></h3>
+                    <p>Encerra a história no episódio final da 8ª temporada.</p>
+                </div>
+                <a href="https://open.spotify.com/search/Take%20On%20the%20World%20You%20Me%20at%20Six" target="_blank" rel="noopener noreferrer" class="btn-spotify">Ouvir no Spotify 🎧</a>
+            </article>
+
+            <!-- 12 -->
+            <article class="caixa-vidro musica-card" data-categoria="emocao">
+                <div class="musica-info">
+                    <h3>12. "Wings" <span>— Birdy</span></h3>
+                    <p>Marca a despedida emocional de Damon e Bonnie no final da 5ª temporada.</p>
+                </div>
+                <a href="https://open.spotify.com/search/Wings%20Birdy" target="_blank" rel="noopener noreferrer" class="btn-spotify">Ouvir no Spotify 🎧</a>
+            </article>
+
+            <!-- 13 -->
+            <article class="caixa-vidro musica-card" data-categoria="energia">
+                <div class="musica-info">
+                    <h3>13. "Feel So Close" <span>— Calvin Harris</span></h3>
+                    <p>Define a festa de faculdade onde Elena se solta como vampira na 4ª temporada.</p>
+                </div>
+                <a href="https://open.spotify.com/search/Feel%20So%20Close%20Calvin%20Harris" target="_blank" rel="noopener noreferrer" class="btn-spotify">Ouvir no Spotify 🎧</a>
+            </article>
+
+            <!-- 14 -->
+            <article class="caixa-vidro musica-card" data-categoria="energia">
+                <div class="musica-info">
+                    <h3>14. "Dauðalogn" <span>— Sigur Rós</span></h3>
+                    <p>Cria a tensão do acidente de carro de Elena e Matt na ponte Wickery na 3ª temporada.</p>
+                </div>
+                <a href="https://open.spotify.com/search/Daudalogn%20Sigur%20Ros" target="_blank" rel="noopener noreferrer" class="btn-spotify">Ouvir no Spotify 🎧</a>
+            </article>
+
+            <!-- 15 -->
+            <article class="caixa-vidro musica-card" data-categoria="emocao">
+                <div class="musica-info">
+                    <h3>15. "Be Still" <span>— The Fray</span></h3>
+                    <p>Embala a despedida coletiva de Alaric na 3ª temporada.</p>
+                </div>
+                <a href="https://open.spotify.com/search/Be%20Still%20The%20Fray" target="_blank" rel="noopener noreferrer" class="btn-spotify">Ouvir no Spotify 🎧</a>
+            </article>
+
+        </main>
+
+        <footer class="rodape">
+            <p>&copy; 2026 Universo The Vampire Diaries • Trilha Sonora de Mystic Falls</p>
+        </footer>
+    </div>
+
+    <script>
+        // 1. Filtro das categorias de músicas
+        function filtrarMusicas(categoria, botaoClicado) {
+            document.querySelectorAll('.aba-btn').forEach(btn => btn.classList.remove('ativa'));
+            botaoClicado.classList.add('ativa');
+
+            const cards = document.querySelectorAll('.musica-card');
+            cards.forEach(card => {
+                if (categoria === 'todas' || card.dataset.categoria === categoria) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // 2. Botão Revoada de Morcegos
+        document.getElementById('btnInvocarMorcegos').addEventListener('click', () => {
+            const ceu = document.getElementById('ceu-morcegos');
+            for (let i = 0; i < 18; i++) {
+                const morcego = document.createElement('div');
+                morcego.className = 'morcego';
+                morcego.textContent = '🦇';
+                morcego.style.left = '-60px';
+                morcego.style.top = (Math.random() * 85 + 5) + 'vh';
+                morcego.style.fontSize = (Math.random() * 1.2 + 1.4) + 'rem';
+                morcego.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
+                morcego.style.animationDelay = (Math.random() * 0.9) + 's';
+                ceu.appendChild(morcego);
+
+                setTimeout(() => morcego.remove(), 5500);
+            }
+        });
+
+        // 3. Modo Alto Contraste
+        document.getElementById('btnModoEscuro').addEventListener('click', () => {
+            document.body.classList.toggle('alto-contraste');
+        });
+
+        // 4. Leitura em Voz Alta
+        let falando = false;
+        document.getElementById('btnLeituraVoz').addEventListener('click', function () {
+            if (!('speechSynthesis' in window)) {
+                alert("Seu navegador não suporta leitura por voz.");
+                return;
+            }
+
+            if (falando) {
+                window.speechSynthesis.cancel();
+                falando = false;
+                this.textContent = "Ouvir Texto 🔊";
+                return;
+            }
+
+            const textoVisivel = Array.from(document.querySelectorAll('.musica-card'))
+                .filter(el => el.style.display !== 'none')
+                .map(el => el.querySelector('.musica-info').innerText)
+                .join('. ');
+
+            const fala = new SpeechSynthesisUtterance(textoVisivel);
+            fala.lang = 'pt-BR';
+            fala.onend = () => {
+                falando = false;
+                this.textContent = "Ouvir Texto 🔊";
+            };
+
+            window.speechSynthesis.speak(fala);
+            falando = true;
+            this.textContent = "Parar Leitura ⏹️";
+        });
+    </script>
+</body>
+</html>

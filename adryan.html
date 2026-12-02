@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Vampire Diaries | Universo Interativo</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Destaque visual quando o personagem é encontrado no texto */
+        .destaque-busca {
+            background-color: rgba(204, 0, 0, 0.35);
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.6);
+            transition: all 0.4s ease;
+        }
+
+        /* Estilos exclusivos para garantir o funcionamento da Revoada de Morcegos */
+        #ceu-morcegos {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            pointer-events: none !important;
+            overflow: hidden !important;
+            z-index: 99999 !important;
+        }
+
+        .morcego-voando {
+            position: absolute;
+            left: -80px;
+            user-select: none;
+            pointer-events: none;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.8));
+            will-change: transform, opacity;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Efeito de Sangue Realista Escorrendo no Topo (SVG) -->
+    <div class="sangue-container" aria-hidden="true">
+        <svg viewBox="0 0 1440 160" preserveAspectRatio="none" class="svg-sangue">
+            <defs>
+                <linearGradient id="gradSangue" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#3b0000" />
+                    <stop offset="60%" stop-color="#8a0303" />
+                    <stop offset="100%" stop-color="#cc0000" />
+                </linearGradient>
+            </defs>
+            <path fill="url(#gradSangue)" d="M0,0 L1440,0 L1440,35 C1410,35 1405,95 1395,95 C1385,95 1380,40 1350,40 C1310,40 1300,130 1288,130 C1276,130 1270,35 1220,35 C1170,35 1165,80 1155,80 C1145,80 1140,30 1080,30 C1020,30 1010,145 996,145 C982,145 975,35 910,35 C850,35 845,75 835,75 C825,75 820,25 750,25 C690,25 680,120 668,120 C656,120 650,35 580,35 C520,35 515,90 505,90 C495,90 490,30 420,30 C360,30 350,140 336,140 C322,140 315,35 250,35 C190,35 185,85 175,85 C165,85 160,28 95,28 C55,28 48,110 36,110 C24,110 18,30 0,30 Z"></path>
+        </svg>
+        <div class="gota g1"></div>
+        <div class="gota g2"></div>
+        <div class="gota g3"></div>
+        <div class="gota g4"></div>
+    </div>
+
+    <!-- Céu onde os morcegos aparecem -->
+    <div id="ceu-morcegos" aria-hidden="true"></div>
+
+    <!-- Barra Superior de Ações Rápidas e Acessibilidade -->
+    <nav class="barra-topo">
+        <button type="button" id="btnInvocarMorcegos" class="btn-acao" onclick="invocarRevoada()">Revoada de Morcegos 🦇</button>
+        
+        <!-- Redirecionamento para o Trailer da Série -->
+        <button type="button" id="btnAbrirTrailer" class="btn-destaque" onclick="window.open('https://www.youtube.com/watch?v=BmVmhjjkN4E', '_blank')">
+            🎬 Assistir Trailer
+        </button>
+
+        <!-- Redirecionamento para o arquivo morcegos.html -->
+        <button type="button" id="btnAbrirMusicas" class="btn-destaque" onclick="window.location.href='morcegos.html'">
+            🎵 Músicas da Série
+        </button>
+
+        <button type="button" id="btnModoEscuro" class="btn-acao">Alto Contraste ⚰️</button>
+        <button type="button" id="btnLeituraVoz" class="btn-acao">Ouvir Texto 🔊</button>
+    </nav>
+
+    <div class="container">
+        <!-- Cabeçalho Principal -->
+        <header class="cabecalho">
+            <span class="sub-topo">MYSTIC FALLS • A SÉRIE E O UNIVERSO SOBRENATURAL</span>
+            <h1>THE VAMPIRE DIARIES</h1>
+            <p class="frase-efeito">“Eu sou um vampiro, e esta é a minha história.”</p>
+
+            <!-- Menu de Navegação com Redirecionamento para os Arquivos -->
+            <div class="menu-abas">
+                <button type="button" class="aba-btn ativa" onclick="window.location.href='#aba-serie'">
+                    🧛 A Série &amp; Personagens
+                </button>
+                
+                <!-- Arquivo do Quiz: gabriel.html -->
+                <button type="button" class="aba-btn" onclick="window.location.href='gabriel.html'">
+                    🩸 Quiz: Série &amp; Personalidades
+                </button>
+                
+                <!-- Arquivo dos Livros: livros.html -->
+                <button type="button" class="aba-btn" onclick="window.location.href='livros.html'">
+                    📖 Os Livros (L.J. Smith)
+                </button>
+            </div>
+        </header>
+
+        <main id="area-leitura">
+
+            <!-- CONTEÚDO DA SÉRIE E PERSONAGENS -->
+            <section id="aba-serie" class="conteudo-aba ativa">
+                <div class="caixa-vidro" id="texto-historia">
+                    <h2>O Fenômeno da Televisão (2009 – 2017)</h2>
+                    <p>Com 8 temporadas e 171 episódios, <strong>The Vampire Diaries</strong> redefiniu o gênero sobrenatural na TV. Ambientada na cidade histórica de <strong>Mystic Falls</strong>, na Virgínia, a trama acompanha <strong>Elena Gilbert</strong> enquanto ela se vê dividida entre dois irmãos vampiros com personalidades opostas: o nobre e atormentado <strong>Stefan Salvatore</strong> e o imprevisível, sarcástico e apaixonado <strong>Damon Salvatore</strong>.</p>
+                    <p style="margin-top: 10px;">Mais do que um romance gótico, a série mergulha em maldições milenares, duplicatas, bruxas da linhagem <strong>Bonnie Bennett</strong>, lobisomens, a vampira <strong>Caroline Forbes</strong> e a chegada da temida família dos Vampiros Originais liderada por <strong>Klaus Mikaelson</strong>.</p>
+                </div>
+
+                <h3 class="titulo-secao">Explore a Personalidade dos Protagonistas</h3>
+               
+                <div class="grid-botoes-personagens">
+                    <button type="button" class="btn-pers ativo" onclick="focarPersonagem('damon', 'Damon Salvatore', this)">Damon Salvatore</button>
+                    <button type="button" class="btn-pers" onclick="focarPersonagem('stefan', 'Stefan Salvatore', this)">Stefan Salvatore</button>
+                    <button type="button" class="btn-pers" onclick="focarPersonagem('elena', 'Elena Gilbert', this)">Elena Gilbert</button>
+                    <button type="button" class="btn-pers" onclick="focarPersonagem('klaus', 'Klaus Mikaelson', this)">Klaus Mikaelson</button>
+                    <button type="button" class="btn-pers" onclick="focarPersonagem('bonnie', 'Bonnie Bennett', this)">Bonnie Bennett</button>
+                    <button type="button" class="btn-pers" onclick="focarPersonagem('caroline', 'Caroline Forbes', this)">Caroline Forbes</button>
+                </div>
+
+                <!-- Ficha Interativa -->
+                <div class="ficha-personagem caixa-vidro" id="ficha-personagem-box">
+                    <div class="ficha-cabecalho">
+                        <h3 id="pers-nome">Damon Salvatore</h3>
+                        <span id="pers-especie" class="tag-sangue">Vampiro</span>
+                    </div>
+                    <p id="pers-ator" class="info-ator">Interpretado por: Ian Somerhalder</p>
+                    <p id="pers-historia">Transformado em 1864 por Katherine Pierce, Damon usa o sarcasmo e a frieza como escudo emocional. Apesar de agir por impulso e parecer egoísta, é capaz de qualquer sacrifício para proteger Elena e seu irmão Stefan.</p>
+                   
+                    <div class="detalhes-extras">
+                        <div><strong>Personalidade:</strong> <span id="pers-personalidade">Sarcástico, impulsivo, protetor, intenso e leal a quem ama.</span></div>
+                        <div><strong>Poderes &amp; Habilidades:</strong> <span id="pers-poderes">Compulsão mental, supervelocidade, força aprimorada e manipulação de neblina.</span></div>
+                        <div><strong>Ponto Fraco:</strong> <span id="pers-fraqueza">Verbena, estaca de madeira no coração e suas próprias emoções.</span></div>
+                    </div>
+                    <blockquote id="pers-frase">“Olá, irmão.”</blockquote>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="rodape">
+            <p>&copy; 2026 Universo The Vampire Diaries • Mystic Falls</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function invocarRevoada() {
+            const ceu = document.getElementById('ceu-morcegos');
+            if (!ceu) return;
+            const totalMorcegos = 22;
+
+            for (let i = 0; i < totalMorcegos; i++) {
+                setTimeout(() => {
+                    const morcego = document.createElement('span');
+                    morcego.className = 'morcego-voando';
+                    morcego.textContent = '🦇';
+
+                    const alturaInicial = Math.random() * 85 + 5;
+                    const variacaoVoo = (Math.random() - 0.5) * 140;
+                    const tamanho = (Math.random() * 1.4 + 1.4).toFixed(2);
+                    const duracao = Math.random() * 1800 + 2400;
+
+                    morcego.style.top = alturaInicial + 'vh';
+                    morcego.style.fontSize = tamanho + 'rem';
+
+                    ceu.appendChild(morcego);
+
+                    const animacao = morcego.animate([
+                        { transform: 'translate(0px, 0px) rotate(-12deg) scale(0.8)', opacity: 0 },
+                        { transform: `translate(25vw, ${variacaoVoo * 0.4}px) rotate(10deg) scale(1.1)`, opacity: 1, offset: 0.2 },
+                        { transform: `translate(65vw, ${-variacaoVoo * 0.5}px) rotate(-10deg) scale(1.15)`, opacity: 1, offset: 0.65 },
+                        { transform: `translate(calc(100vw + 160px), ${variacaoVoo}px) rotate(8deg) scale(0.9)`, opacity: 0 }
+                    ], {
+                        duration: duracao,
+                        easing: 'ease-in-out',
+                        fill: 'forwards'
+                    });
+
+                    animacao.onfinish = () => morcego.remove();
+                }, i * 90);
+            }
+        }
+
+        function focarPersonagem(idPersonagem, nomeCompleto, botaoClicado) {
+            // 1. Mantém a função original de trocar os dados da ficha (se existir no script.js)
+            if (typeof selecionarPersonagem === 'function') {
+                selecionarPersonagem(idPersonagem, botaoClicado);
+            } else {
+                // Caso não exista no script.js, atualiza o botão ativo e o título da ficha
+                document.querySelectorAll('.btn-pers').forEach(b => b.classList.remove('ativo'));
+                if (botaoClicado) botaoClicado.classList.add('ativo');
+                document.getElementById('pers-nome').textContent = nomeCompleto;
+            }
+
+            // 2. Remove destaques anteriores no texto
+            document.querySelectorAll('.destaque-busca').forEach(el => {
+                el.classList.remove('destaque-busca');
+            });
+
+            // 3. Procura o nome/título do personagem no texto da página e rola até ele
+            const elementosTexto = document.querySelectorAll('#texto-historia strong, #texto-historia h2, #pers-nome');
+            let encontrado = false;
+
+            elementosTexto.forEach(el => {
+                if (el.textContent.trim().toLowerCase().includes(nomeCompleto.toLowerCase())) {
+                    el.classList.add('destaque-busca');
+                    if (!encontrado) {
+                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        encontrado = true;
+                    }
+                }
+            });
+
+            // 4. Caso não esteja no texto introdutório, rola direto para o título da ficha do personagem
+            if (!encontrado) {
+                const tituloFicha = document.getElementById('pers-nome');
+                tituloFicha.classList.add('destaque-busca');
+                tituloFicha.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diários do Vampiro | Saga Literária (L.J. Smith)</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Ajustes específicos para os cards de livros manterem a identidade da página original */
+        .arco-card {
+            border-left: 4px solid #8a0303;
+            margin-bottom: 25px;
+        }
+
+        .subtitulo-arco {
+            display: block;
+            font-size: 0.9rem;
+            color: #ff8080;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        /* Layout com espaço para a capa + informações do livro */
+        .livro-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 24px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid rgba(255, 77, 77, 0.2);
+        }
+
+        .livro-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        /* Moldura/Espaço reservado para a capa do livro */
+        .livro-capa {
+            flex-shrink: 0;
+            width: 115px;
+            height: 172px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 77, 77, 0.45);
+            background: linear-gradient(145deg, rgba(40, 0, 0, 0.75), rgba(15, 15, 20, 0.9));
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.65);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .livro-item:hover .livro-capa {
+            transform: translateY(-4px) scale(1.02);
+            border-color: #ff4d4d;
+            box-shadow: 0 8px 20px rgba(138, 3, 3, 0.6);
+        }
+
+        .livro-capa img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Texto de apoio exibido caso a imagem ainda não tenha sido carregada */
+        .capa-placeholder {
+            position: absolute;
+            z-index: 1;
+            padding: 10px;
+            color: #ff9999;
+            font-size: 0.78rem;
+            line-height: 1.3;
+            font-family: Georgia, serif;
+            opacity: 0.85;
+        }
+
+        .livro-info {
+            flex: 1;
+        }
+
+        .livro-info h3 {
+            color: #ffffff;
+            font-family: Georgia, serif;
+            font-size: 1.25rem;
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        .livro-info h3 span {
+            color: #ff4d4d;
+            font-weight: normal;
+            font-size: 0.95rem;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .livro-info p {
+            color: #d8d5d0;
+            text-align: justify;
+            margin: 0;
+        }
+
+        .btn-voltar {
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        /* Responsividade para celulares */
+        @media (max-width: 600px) {
+            .livro-item {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .livro-capa {
+                width: 130px;
+                height: 195px;
+            }
+
+            .livro-info h3 {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Efeito de Sangue Realista Escorrendo no Topo (SVG) -->
+    <div class="sangue-container" aria-hidden="true">
+        <svg viewBox="0 0 1440 160" preserveAspectRatio="none" class="svg-sangue">
+            <defs>
+                <linearGradient id="gradSangue" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#3b0000" />
+                    <stop offset="60%" stop-color="#8a0303" />
+                    <stop offset="100%" stop-color="#cc0000" />
+                </linearGradient>
+            </defs>
+            <path fill="url(#gradSangue)" d="M0,0 L1440,0 L1440,35 C1410,35 1405,95 1395,95 C1385,95 1380,40 1350,40 C1310,40 1300,130 1288,130 C1276,130 1270,35 1220,35 C1170,35 1165,80 1155,80 C1145,80 1140,30 1080,30 C1020,30 1010,145 996,145 C982,145 975,35 910,35 C850,35 845,75 835,75 C825,75 820,25 750,25 C690,25 680,120 668,120 C656,120 650,35 580,35 C520,35 515,90 505,90 C495,90 490,30 420,30 C360,30 350,140 336,140 C322,140 315,35 250,35 C190,35 185,85 175,85 C165,85 160,28 95,28 C55,28 48,110 36,110 C24,110 18,30 0,30 Z"></path>
+        </svg>
+        <div class="gota g1"></div>
+        <div class="gota g2"></div>
+        <div class="gota g3"></div>
+        <div class="gota g4"></div>
+    </div>
+
+    <!-- Céu onde os morcegos aparecem -->
+    <div id="ceu-morcegos" aria-hidden="true"></div>
+
+    <!-- Barra Superior de Ações Rápidas e Acessibilidade -->
+    <nav class="barra-topo">
+        <a href="adryan.html" class="btn-destaque btn-voltar">⬅ Voltar ao Universo Principal</a>
+        <button id="btnInvocarMorcegos" class="btn-acao">Revoada de Morcegos 🦇</button>
+        <button id="btnModoEscuro" class="btn-acao">Alto Contraste ⚰️</button>
+        <button id="btnLeituraVoz" class="btn-acao">Ouvir Texto 🔊</button>
+    </nav>
+
+    <div class="container">
+        <!-- Cabeçalho Principal -->
+        <header class="cabecalho">
+            <span class="sub-topo">FELL'S CHURCH • A SAGA LITERÁRIA DE L. J. SMITH</span>
+            <h1>DIÁRIOS DO VAMPIRO</h1>
+            <p class="frase-efeito">Resumo completo de todos os 13 livros da saga literária original.</p>
+
+            <!-- Menu de Navegação Interativa por Arcos -->
+            <div class="menu-abas">
+                <button class="aba-btn ativa" onclick="filtrarArco('todos', this)">📚 Todos os Arcos (13 Livros)</button>
+                <button class="aba-btn" onclick="filtrarArco('arco1', this)">🩸 Arco Original</button>
+                <button class="aba-btn" onclick="filtrarArco('arco2', this)">🌑 O Retorno</button>
+                <button class="aba-btn" onclick="filtrarArco('arco3', this)">🏹 Os Caçadores</button>
+                <button class="aba-btn" onclick="filtrarArco('arco4', this)">✨ A Salvação</button>
+            </div>
+        </header>
+
+        <main id="area-leitura" class="conteudo-aba ativa">
+
+            <!-- ARCO 1 -->
+            <section id="arco1" class="caixa-vidro arco-card">
+                <div class="ficha-cabecalho">
+                    <h2>Arco Original</h2>
+                    <span class="tag-sangue">Livros 1 ao 4</span>
+                </div>
+                <span class="subtitulo-arco">Trilogia Inicial + Volume Extra (Escrito por L. J. Smith)</span>
+
+                <div class="livro-item">
+                    <div class="livro-capa">
+                        <span class="capa-placeholder">Capa<br>Livro 1</span>
+                        <img src="despertar.jpg" alt="Capa do livro O Despertar" onerror="this.style.display='none'">
+                    </div>
+                    <div class="livro-info">
+                        <h3>1. O Despertar <span>(The Awakening, 1991)</span></h3>
+                        <p>Elena Gilbert, a garota mais popular do colégio de Fell's Church, fica obcecada pelo misterioso aluno novo, Stefan Salvatore. Stefan tenta resistir a ela para protegê-la de sua natureza vampírica e da chegada de seu irmão mais velho e cruel, Damon. No fim, Elena conquista o amor de Stefan, mas o desaparecimento do rapaz a leva a confrontar Damon.</p>
+                    </div>
+                </div>
+
+                <div class="livro-item">
+                    <div class="livro-capa">
+                        <span class="capa-placeholder">Capa<br>Livro 2</span>
+                        <img src="O Confronto.jpg" alt="Capa do livro O Confronto" onerror="this.style.display='none'">
+                    </div>
+                    <div class="livro-info">
+                        <h3>2. O Confronto <span>(The Struggle, 1991)</span></h3>
+                        <p>Damon assume a autoria pelos ataques recentes na cidade e tenta seduzir Elena para transformá-la em sua rainha. Elena e Stefan selam um pacto de sangue para fortalecer a ligação entre eles. Perseguida por uma presença sombria e sobrenatural que parece querer matá-la, Elena sofre um acidente de carro ao tentar escapar e morre com o sangue de Stefan e Damon em seu sistema.</p>
+                    </div>
+                </div>
+
+                <div class="livro-item">
+                    <div class="livro-capa">
+                        <span class="capa-placeholder">Capa<br>Livro 3</span>
+                        <img src="A Fúria.jpg" alt="Capa do livro A Fúria" onerror="this.style.display='none'">
+                    </div>
+                    <div class="livro-info">
+                        <h3>3. A Fúria <span>(The Fury, 1991)</span></h3>
+                        <p>Elena desperta como vampira, inicialmente confusa e voltada contra Stefan, acreditando que Damon é seu verdadeiro amor. Quando suas memórias retornam, ela descobre que a entidade maligna por trás de tudo é Katherine von Swartzschild — a vampira que transformou os irmãos Salvatore séculos atrás e que busca vingança. Para destruir Katherine, Elena se sacrifica expondo ambas à luz do sol.</p>
+                    </div>
+                </div>
+
+                <div class="livro-item">
+                    <div class="livro-capa">
+                        <span class="capa-placeholder">Capa<br>Livro 4</span>
+                        <img src="Reunião Sombria.jpg" alt="Capa do livro Reunião Sombria" onerror="this.style.display='none'">
+                    </div>
+                    <div class="livro-info">
+                        <h3>4. Reunião Sombria <span>(Dark Reunion, 1992)</span></h3>
+                        <p>Meses após a morte de Elena, uma nova ameaça surge em Fell's Church, atacando os amigos dela (Bonnie, Meredith e Matt). Bonnie usa seus poderes psíquicos para contatar Elena no além e convocar Stefan e Damon de volta. Eles enfrentam Klaus, um vampiro Original e criador de Katherine. No clímax, os espíritos da cidade ajudam a derrotar Klaus, e Elena retorna à vida como um ser com poderes angelicais.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ARCO 2 -->
+            <section id="arco2" class="caixa-vidro arco-card">
+                <div class="ficha-cabecalho">
+                    <h2>Arco: O Retorno</h2>
+                    <span class="tag-sangue">Livros 5 ao 7</span>
+                </div>
+                <span class="subtitulo-arco">The Return (Escrito por L. J. Smith)</span>
+
+                <div class="livro-item">
+                    <div class="livro-capa">
+                        <span class="capa-placeholder">Capa<br>Livro 5</span>
+                        <img src="Anoitecer.jpg" alt="Capa do livro Anoitecer" onerror="this.style.display='none'">
+                    </div>
+                    <div class="livro-info">
+                        <h3>5. Anoitecer <span>(Nightfall, 2009)</span></h3>
+                        <p>Elena volta à forma humana, mas sem suas memórias sobrenaturais. Damon busca um poder obscuro na Dimensão Sombria para conquistar Elena e é manipulado por dois demônios kitsune (raposas), Shinichi e Misao, que invadem Fell's Church e espalham o caos. Stefan acaba preso na Dimensão Sombria, forçando Elena e Damon a se unirem para resgatá-lo.</p>
+                    </div>
+                </div>
+
+                <div class="livro-item">
+                    <div class="livro-capa">
+                        <span class="capa-placeholder">Capa<br>Livro 6</span>
+                        <img src="O Retorno Almas Sombrias.jpg" alt="Capa do livro Almas Sombrias" onerror="this.style.display='none'">
+                    </div>
+                    <div class="livro-info">
+                        <h3>6. Almas Sombrias <span>(Shadow Souls, 2010)</span></h3>
+                        <p>Elena, Damon, Bonnie e Meredith viajam para a perigosa Dimensão Sombria para libertar Stefan da prisão onde está sendo torturado. Durante a jornada pelo submundo repleto de escravagistas e criaturas sobrenaturais, a tensão romântica entre Elena e Damon se intensifica, enquanto eles reúnem as chaves necessárias para libertar Stefan.</p>
+                    </div>
+                </div>
+
+                <div class="livro-item">
+                    <div class="livro-capa">
+                        <span class="capa-placeholder">Capa<br>Livro 7</span>
+                        <img src="Meia-Noite.jpg" alt="Capa do livro Meia-Noite" onerror="this.style.display='none'">
+                    </div>
+                    <div class="livro-info">
+                        <h3>7. Meia-Noite <span>(Midnight, 2011)</span></h3>
+                        <p>De volta a Fell's Church, o grupo precisa destruir a influência definitiva de Shinichi e Misao. Na batalha final, Damon se sacrifica para salvar Bonnie e morre. Para trazê-lo de volta e desfazer a destruição causada pelos demônios, Elena faz um acordo com os Guardiões Celestiais para voltar no tempo e impedir que os irmãos Salvatore jamais tenham conhecido Katherine — o que apaga o passado vampírico deles.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ARCO 3 -->
+            <section id="arco3" class="caixa-vidro arco-card">
+                <div class="ficha-cabecalho">
+                    <h2>Arco: Os Caçadores</h2>
+                    <span class="tag-sangue">Livros 8 ao 10</span>
+                </div>
+                <span class="subtitulo-arco">The Hunters (Escrito por ghostwriters)</span>
+
+                <div class="livro-item">
+                    <div class="livro-capa">
+                        <span class="capa-placeholder">Capa<br>Livro 8</span>
+                        <img src="Caçadores Espectro.jpg" alt="Capa do livro Espectro" onerror="this.style.display='none'">
+                    </div>
+                    <div class="livro-info">
+                        <h3>8. Espectro <span>(Phantom, 2011)</span></h3>
+                        <p>Com a linha do tempo alterada, Elena, Stefan e Damon (agora humano novamente) tentam viver normalmente na faculdade. No entanto, um antigo e poderoso inimigo conhecido como o Fantasma desperta, alimentando-se de inveja e possuindo pessoas próximas a Elena. Para enfrentá-lo, Damon busca recuperar seus poderes de vampiro.</p>
+                    </div>
+                </div>
+
+                <div class="livro-item">
+                    <div class="livro-capa">
+                        <span class="capa-placeholder">Capa<br>Livro 9</span>
+                        <img src="Moonsong.jpg" alt="Capa do livro Canção da Lua" onerror="this.style.display='none'">
+                    </div>
+                    <div class="livro-info">
+                        <h3>9. Canção da Lua <span>(Moonsong, 2012)</span></h3>
+                        <p>Na Universidade Dalcrest, estudantes começam a desaparecer misteriosamente e um culto de lobisomens se infiltra no campus. Enquanto Stefan e Damon investigam os ataques, Elena descobre que sua amiga Meredith tem uma ligação secreta com uma família de caçadores de vampiros.</p>
+                    </div>
+                </div>
+
+                <div class="livro-item">
+                    <div class="livro-capa">
+                        <span class="capa-placeholder">Capa<br>Livro 10</span>
+                        <img src="Destiny Rising.jpg" alt="Capa do livro Destino" onerror="this.style.display='none'">
+                    </div>
+                    <div class="livro-info">
+                        <h3>10. Destino <span>(Destiny Rising, 2012)</span></h3>
+                        <p>Elena descobre a verdade sobre sua própria linhagem: ela é uma Guardiã Celestial, destinada a proteger o mundo das forças das trevas. O grupo enfrenta o poderoso vampiro Original Klaus, que retorna para destruir Elena de uma vez por todas.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ARCO 4 -->
+            <section id="arco4" class="caixa-vidro arco-card">
+                <div class="ficha-cabecalho">
+                    <h2>Arco: A Salvação</h2>
+                    <span class="tag-sangue">Livros 11 ao 13</span>
+                </div>
+                <span class="subtitulo-arco">The Salvation (Escrito por Aubrey Clark)</span>
+
+                <div class="livro-item">
+                    <div class="livro-capa">
+                        <span class="capa-placeholder">Capa<br>Livro 11</span>
+                        <img src="Unseen.jpg" alt="Capa do livro Invisível" onerror="this.style.display='none'">
+                    </div>
+                    <div class="livro-info">
+                        <h3>11. Invisível <span>(Unseen, 2013)</span></h3>
+                        <p>Elena e Stefan tentam construir uma vida tranquila juntos, mas um cientista louco começa a criar um exército de vampiros geneticamente modificados para eliminar os vampiros tradicionais. Damon precisa engolir o orgulho e trabalhar ao lado do irmão para conter a ameaça.</p>
+                    </div>
+                </div>
+
+                <div class="livro-item">
+                    <div class="livro-capa">
+                        <span class="capa-placeholder">Capa<br>Livro 12</span>
+                        <img src="Unspoken.jpg" alt="Capa do livro Não Dito" onerror="this.style.display='none'">
+                    </div>
+                    <div class="livro-info">
+                        <h3>12. Não Dito <span>(Unspoken, 2013)</span></h3>
+                        <p>Os vampiros modificados sequestram Elena para usar seu sangue celestial em experimentos. Stefan e Damon correm contra o tempo para invadir o laboratório secreto antes que os poderes dela sejam drenados permanentemente.</p>
+                    </div>
+                </div>
+
+                <div class="livro-item">
+                    <div class="livro-capa">
+                        <span class="capa-placeholder">Capa<br>Livro 13</span>
+                        <img src="Unmasked.jpg" alt="Capa do livro Desmascarado" onerror="this.style.display='none'">
+                    </div>
+                    <div class="livro-info">
+                        <h3>13. Desmascarado <span>(Unmasked, 2014)</span></h3>
+                        <p>No desfecho da saga literária, Elena libera todo o seu potencial como Guardiã para destruir o líder da conspiração científica e salvar o mundo sobrenatural. Após a batalha final, Elena precisa fazer sua escolha definitiva entre Stefan e Damon.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="rodape">
+            <p>&copy; 2026 Universo The Vampire Diaries • Fell's Church &amp; Mystic Falls</p>
+        </footer>
+    </div>
+
+    <!-- Script reutilizando os recursos da página original + filtro de arcos -->
+    <script>
+        // Filtro das abas dos Arcos Literários
+        function filtrarArco(idArco, botaoClicado) {
+            document.querySelectorAll('.aba-btn').forEach(btn => btn.classList.remove('ativa'));
+            botaoClicado.classList.add('ativa');
+
+            const arcos = document.querySelectorAll('.arco-card');
+            arcos.forEach(arco => {
+                if (idArco === 'todos' || arco.id === idArco) {
+                    arco.style.display = 'block';
+                } else {
+                    arco.style.display = 'none';
+                }
+            });
+        }
+
+        // Revoada de Morcegos
+        document.getElementById('btnInvocarMorcegos').addEventListener('click', () => {
+            const ceu = document.getElementById('ceu-morcegos');
+            for (let i = 0; i < 15; i++) {
+                const morcego = document.createElement('div');
+                morcego.className = 'morcego';
+                morcego.textContent = '🦇';
+                morcego.style.left = '-50px';
+                morcego.style.top = (Math.random() * 80 + 10) + 'vh';
+                morcego.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
+                morcego.style.animationDelay = (Math.random() * 0.8) + 's';
+                ceu.appendChild(morcego);
+
+                setTimeout(() => morcego.remove(), 5000);
+            }
+        });
+
+        // Modo Alto Contraste
+        document.getElementById('btnModoEscuro').addEventListener('click', () => {
+            document.body.classList.toggle('alto-contraste');
+        });
+
+        // Leitura em Voz Alta (Acessibilidade)
+        let falando = false;
+        document.getElementById('btnLeituraVoz').addEventListener('click', function () {
+            if (!('speechSynthesis' in window)) {
+                alert("Seu navegador não suporta leitura por voz.");
+                return;
+            }
+
+            if (falando) {
+                window.speechSynthesis.cancel();
+                falando = false;
+                this.textContent = "Ouvir Texto 🔊";
+                return;
+            }
+
+            const textoVisivel = Array.from(document.querySelectorAll('.arco-card'))
+                .filter(el => el.style.display !== 'none')
+                .map(el => el.innerText)
+                .join('\n');
+
+            const fala = new SpeechSynthesisUtterance(textoVisivel);
+            fala.lang = 'pt-BR';
+            fala.onend = () => {
+                falando = false;
+                this.textContent = "Ouvir Texto 🔊";
+            };
+
+            window.speechSynthesis.speak(fala);
+            falando = true;
+            this.textContent = "Parar Leitura ⏹️";
+        });
+    </script>
+</body>
+</html>
